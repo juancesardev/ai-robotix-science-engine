@@ -1,0 +1,32 @@
+{
+  "release": "0.2.0rc6",
+  "embeddings": {
+    "id": "BAAI/bge-small-en-v1.5",
+    "revision": "5c38ec7c405ec4b4b94cc5a9bb96e735b38267a",
+    "device": "cpu",
+    "license": "MIT"
+  },
+  "generators": [
+    {
+      "id": "google/medgemma-2-E4B-it",
+      "revision": "394ee9f08c07a240872abc64a7b63e0bb8cbc13b",
+      "mode": "proposal_only",
+      "license": "Health AI Developer Foundations terms, check access before mounting"
+    },
+    {
+      "id": "Qwen/Qwen2.5-7B-Instruct",
+      "snapshot": "kaggle:qwen-lm/qwen2.5/transformers/7b-instruct/1",
+      "dtype": "float16",
+      "attention": "sdpa",
+      "device_map": "balanced",
+      "default_gib_per_gpu": 12,
+      "license": "Apache-2.0 for the upstream 7B Instruct checkpoint",
+      "mode": "proposal_only"
+    }
+  ],
+  "operator_manifest_required": true,
+  "weights_distributed": false,
+  "network": "local_only",
+  "contract": "Task-specific, scoped proposals with independent scientific authorization",
+  "experimental_reference": "RC5 controls reused at RC6 operational preflight; RC6 checkpoints and private corpus pending on Kaggle"
+}

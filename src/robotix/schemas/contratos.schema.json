@@ -1,0 +1,321 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Contratos de salida AI Robotix",
+  "oneOf": [
+    {"$ref": "#/$defs/expediente"},
+    {"$ref": "#/$defs/coleccion"},
+    {"$ref": "#/$defs/ejecucion"}
+  ],
+  "$defs": {
+    "texto": {"type": "string", "pattern": "\\S"},
+    "id": {"type": "string", "pattern": "^[A-Za-z0-9][A-Za-z0-9_.-]*$"},
+    "ids": {"type": "array", "items": {"$ref": "#/$defs/id"}, "uniqueItems": true},
+    "ruta": {
+      "type": "string",
+      "pattern": "^(?!/)(?!.*(?:^|/)\\.\\.(?:/|$))[^\\\\:]+$"
+    },
+    "articulo": {
+      "type": "object",
+      "required": ["id", "titulo"],
+      "additionalProperties": false,
+      "properties": {
+        "id": {"$ref": "#/$defs/id"},
+        "titulo": {"$ref": "#/$defs/texto"},
+        "doi": {"$ref": "#/$defs/texto"},
+        "research_area": {"$ref": "#/$defs/texto"},
+        "categorias": {"type": "array", "items": {"$ref": "#/$defs/texto"}, "uniqueItems": true}
+      }
+    },
+    "localizador": {
+      "type": "object",
+      "required": ["tipo"],
+      "additionalProperties": false,
+      "properties": {
+        "tipo": {"enum": ["pdf", "csv", "excel", "codigo", "documento"]},
+        "pagina_pdf": {"type": "integer", "minimum": 1},
+        "pagina_impresa": {"$ref": "#/$defs/texto"},
+        "referencia": {"$ref": "#/$defs/texto"},
+        "filas": {
+          "type": "array", "minItems": 1, "uniqueItems": true,
+          "items": {"type": "integer", "minimum": 1}
+        },
+        "columnas": {"type": "array", "items": {"$ref": "#/$defs/texto"}, "minItems": 1},
+        "hoja": {"$ref": "#/$defs/texto"},
+        "rango": {"$ref": "#/$defs/texto"},
+        "linea": {"type": "integer", "minimum": 1}
+      },
+      "allOf": [
+        {"if": {"properties": {"tipo": {"const": "pdf"}}}, "then": {"required": ["pagina_pdf"]}},
+        {"if": {"properties": {"tipo": {"const": "csv"}}}, "then": {"required": ["filas", "columnas"]}},
+        {"if": {"properties": {"tipo": {"const": "excel"}}}, "then": {"required": ["hoja", "rango"]}},
+        {"if": {"properties": {"tipo": {"const": "codigo"}}}, "then": {"required": ["linea"]}},
+        {"if": {"properties": {"tipo": {"const": "documento"}}}, "then": {"required": ["referencia"]}}
+      ]
+    },
+    "evidencia": {
+      "type": "object",
+      "required": ["id", "archivo", "origen", "ubicacion"],
+      "additionalProperties": false,
+      "properties": {
+        "id": {"$ref": "#/$defs/id"},
+        "archivo": {"$ref": "#/$defs/ruta"},
+        "origen": {"enum": ["carpeta_articulo", "recurso_publico_citado"]},
+        "ubicacion": {"$ref": "#/$defs/localizador"},
+        "fragmento": {"$ref": "#/$defs/texto"},
+        "funcion": {"enum": ["afirmacion_publicada", "candidato_comprobacion", "insumo_comprobacion"]},
+        "relevancia": {"type": "number", "minimum": 0, "maximum": 1},
+        "auditoria": {
+          "type": "object",
+          "required": ["estado", "detalle"],
+          "additionalProperties": false,
+          "properties": {
+            "estado": {"enum": ["valida", "invalida", "no_evaluable"]},
+            "detalle": {"$ref": "#/$defs/texto"}
+          }
+        },
+        "url": {"type": "string", "pattern": "^https?://", "format": "uri"},
+        "cita_en_articulo": {"$ref": "#/$defs/texto"}
+      },
+      "if": {"properties": {"origen": {"const": "recurso_publico_citado"}}},
+      "then": {"required": ["url", "cita_en_articulo"]}
+    },
+    "afirmacion": {
+      "type": "object",
+      "required": ["id", "texto", "veredicto", "respaldo", "justificacion", "evidencia_ids", "comprobacion_ids"],
+      "additionalProperties": false,
+      "properties": {
+        "id": {"$ref": "#/$defs/id"},
+        "texto": {"$ref": "#/$defs/texto"},
+        "veredicto": {"enum": ["Verified", "Contradicted", "Cannot be assessed"]},
+        "respaldo": {"enum": ["pleno", "parcial", "sin_respaldo", "indeterminado"]},
+        "justificacion": {"$ref": "#/$defs/texto"},
+        "evidencia_ids": {"$ref": "#/$defs/ids"},
+        "comprobacion_ids": {"$ref": "#/$defs/ids"}
+      },
+      "if": {"properties": {"veredicto": {"enum": ["Verified", "Contradicted"]}}},
+      "then": {"properties": {"evidencia_ids": {"minItems": 1}}}
+    },
+    "comprobacion": {
+      "type": "object",
+      "required": ["id", "afirmacion_ids", "evidencia_ids", "nivel", "estado", "metodo", "detalle"],
+      "additionalProperties": false,
+      "properties": {
+        "id": {"$ref": "#/$defs/id"},
+        "afirmacion_ids": {"$ref": "#/$defs/ids", "minItems": 1},
+        "evidencia_ids": {"$ref": "#/$defs/ids"},
+        "nivel": {"enum": ["cotejo", "recalculo", "reproduccion"]},
+        "estado": {"enum": ["completado", "discrepancia", "no_ejecutable"]},
+        "metodo": {"$ref": "#/$defs/texto"},
+        "detalle": {"$ref": "#/$defs/texto"},
+        "publicado": {"type": ["number", "string", "null"]},
+        "calculado": {"type": ["number", "string", "null"]},
+        "unidad": {"$ref": "#/$defs/texto"},
+        "criterio_numerico": {"$ref": "#/$defs/texto"}
+      },
+      "if": {"properties": {"estado": {"enum": ["completado", "discrepancia"]}}},
+      "then": {"properties": {"evidencia_ids": {"minItems": 1}}}
+    },
+    "problema": {
+      "type": "object",
+      "required": ["detalle", "evidencia_ids"],
+      "additionalProperties": false,
+      "properties": {
+        "detalle": {"$ref": "#/$defs/texto"},
+        "evidencia_ids": {"$ref": "#/$defs/ids", "minItems": 1}
+      }
+    },
+    "recomendacion": {
+      "type": "object",
+      "required": ["decision", "confianza", "justificacion"],
+      "additionalProperties": false,
+      "properties": {
+        "decision": {"enum": ["Accept", "Minor revision", "Major revision", "Reject", "Insufficient evidence for an editorial recommendation"]},
+        "confianza": {"enum": ["baja", "media", "alta"]},
+        "justificacion": {"$ref": "#/$defs/texto"}
+      }
+    },
+    "expediente": {
+      "type": "object",
+      "required": ["tipo", "version_esquema", "ejecucion_id", "articulo", "resumen", "afirmaciones", "evidencias",
+        "comprobaciones", "problemas_documentados", "informacion_faltante", "preguntas_autores", "recomendacion"],
+      "additionalProperties": false,
+      "properties": {
+        "tipo": {"const": "expediente"},
+        "version_esquema": {"const": "1.0"},
+        "ejecucion_id": {"$ref": "#/$defs/id"},
+        "articulo": {"$ref": "#/$defs/articulo"},
+        "resumen": {"$ref": "#/$defs/texto"},
+        "afirmaciones": {"type": "array", "items": {"$ref": "#/$defs/afirmacion"}},
+        "evidencias": {"type": "array", "items": {"$ref": "#/$defs/evidencia"}},
+        "comprobaciones": {"type": "array", "items": {"$ref": "#/$defs/comprobacion"}},
+        "problemas_documentados": {"type": "array", "items": {"$ref": "#/$defs/problema"}},
+        "informacion_faltante": {"type": "array", "items": {"$ref": "#/$defs/texto"}},
+        "preguntas_autores": {"type": "array", "items": {"$ref": "#/$defs/texto"}},
+        "recomendacion": {"$ref": "#/$defs/recomendacion"},
+        "ejecucion_cientifica": {
+          "type": "object",
+          "required": ["identidad_fuente_sha256", "documentos", "recursos", "proveedor_api", "costo_api_comercial_usd", "modelos_locales_usados", "modelos_configurados", "runtime", "datos", "codigo", "errores", "niveles_por_afirmacion", "reproduccion_del_estudio"]
+        },
+        "recuperacion": {"$ref": "#/$defs/modelo"},
+        "perfil_cientifico": {"type": "object", "required": ["requested", "effective", "components_used", "models", "errors"]},
+        "formas_cientificas": {
+          "type": "array",
+          "items": {
+            "type": "object", "additionalProperties": false,
+            "required": ["source", "region", "kind", "status", "candidate_methods"],
+            "properties": {
+              "source": {"$ref": "#/$defs/texto"}, "region": {"type": ["string", "null"]},
+              "kind": {"$ref": "#/$defs/texto"},
+              "status": {"enum": ["recognized_candidate", "unrecognized"]},
+              "candidate_methods": {"type": "array", "items": {"$ref": "#/$defs/texto"}}
+            }
+          }
+        },
+        "oportunidades_descriptivas": {
+          "type": "array",
+          "items": {"type": "object", "required": ["id", "scope", "source", "status", "results", "rejections"],
+            "properties": {"scope": {"const": "B"}, "status": {"enum": ["CANDIDATE_REJECTED", "EXECUTION_FAILED", "EXECUTION_COMPLETED"]}}}
+        },
+        "verificaciones_aritmeticas": {
+          "type": "array",
+          "items": {"type": "object", "required": ["claim_id", "route", "scope", "status", "reason", "calculation", "operands"],
+            "properties": {"scope": {"const": "B"}, "status": {"enum": ["consistent", "inconsistent", "blocked"]}}}
+        },
+        "diagnostico": {
+          "type": "object",
+          "required": ["revision_humana", "titulo_verificado", "metricas", "abstenciones"],
+          "additionalProperties": false,
+          "properties": {
+            "revision_humana": {"type": "boolean"},
+            "titulo_verificado": {"type": "boolean"},
+            "metricas": {"type": "object"},
+            "abstenciones": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "required": ["afirmacion_id", "code", "reason", "action"],
+                "additionalProperties": false,
+                "properties": {
+                  "afirmacion_id": {"$ref": "#/$defs/id"}, "code": {"$ref": "#/$defs/texto"},
+                  "reason": {"$ref": "#/$defs/texto"}, "action": {"$ref": "#/$defs/texto"}
+                }
+              }
+            }
+          }
+        }
+      },
+      "if": {"properties": {"afirmaciones": {"maxItems": 0}}},
+      "then": {"properties": {"informacion_faltante": {"minItems": 1}}}
+    },
+    "referencia_hallazgo": {
+      "type": "object",
+      "required": ["articulo_id", "evidencia_ids"],
+      "additionalProperties": false,
+      "properties": {
+        "articulo_id": {"$ref": "#/$defs/id"},
+        "evidencia_ids": {"$ref": "#/$defs/ids", "minItems": 1}
+      }
+    },
+    "hallazgo_coleccion": {
+      "type": "object",
+      "required": ["detalle", "fuentes"],
+      "additionalProperties": false,
+      "properties": {
+        "detalle": {"$ref": "#/$defs/texto"},
+        "fuentes": {"type": "array", "minItems": 2, "items": {"$ref": "#/$defs/referencia_hallazgo"}}
+      }
+    },
+    "coleccion": {
+      "type": "object",
+      "required": ["tipo", "version_esquema", "ejecucion_id", "articulo_ids", "resumen", "conflictos",
+        "datos_compartidos", "evidencia_adicional"],
+      "additionalProperties": false,
+      "properties": {
+        "tipo": {"const": "coleccion"},
+        "version_esquema": {"const": "1.0"},
+        "ejecucion_id": {"$ref": "#/$defs/id"},
+        "articulo_ids": {"$ref": "#/$defs/ids", "minItems": 1},
+        "resumen": {"$ref": "#/$defs/texto"},
+        "alcance_comparacion": {"$ref": "#/$defs/texto"},
+        "expedientes": {
+          "type": "array", "minItems": 1,
+          "items": {
+            "type": "object",
+            "required": ["articulo_id", "titulo", "veredictos", "problemas_documentados"],
+            "additionalProperties": false,
+            "properties": {
+              "articulo_id": {"$ref": "#/$defs/id"},
+              "titulo": {"$ref": "#/$defs/texto"},
+              "problemas_documentados": {"type": "array", "items": {"$ref": "#/$defs/problema"}},
+              "veredictos": {
+                "type": "object",
+                "required": ["Verified", "Contradicted", "Cannot be assessed"],
+                "additionalProperties": {"type": "integer", "minimum": 0},
+                "propertyNames": {"enum": ["Verified", "Contradicted", "Cannot be assessed"]}
+              }
+            }
+          }
+        },
+        "conflictos": {"type": "array", "items": {"$ref": "#/$defs/hallazgo_coleccion"}},
+        "datos_compartidos": {"type": "array", "items": {"$ref": "#/$defs/hallazgo_coleccion"}},
+        "evidencia_adicional": {"type": "array", "items": {"$ref": "#/$defs/texto"}}
+      }
+    },
+    "archivo": {
+      "type": "object", "required": ["articulo_id", "ruta", "sha256"], "additionalProperties": false,
+      "properties": {
+        "articulo_id": {"$ref": "#/$defs/id"},
+        "ruta": {"$ref": "#/$defs/ruta"},
+        "sha256": {"type": "string", "pattern": "^[a-fA-F0-9]{64}$"}
+      }
+    },
+    "modelo": {
+      "type": "object", "required": ["proveedor", "modelo", "version"], "additionalProperties": false,
+      "properties": {
+        "proveedor": {"$ref": "#/$defs/texto"},
+        "modelo": {"$ref": "#/$defs/texto"},
+        "version": {"$ref": "#/$defs/texto"},
+        "configuracion": {"$ref": "#/$defs/texto"},
+        "sha256_pesos": {"type": "string", "pattern": "^[a-f0-9]{64}$"}
+      }
+    },
+    "metrica": {
+      "type": "object", "required": ["articulo_id", "duracion_segundos", "costo_api_usd"], "additionalProperties": false,
+      "properties": {
+        "articulo_id": {"$ref": "#/$defs/id"},
+        "duracion_segundos": {"type": "number", "minimum": 0},
+        "costo_api_usd": {"type": ["number", "null"], "minimum": 0},
+        "costo_computo_usd": {"type": ["number", "null"], "minimum": 0},
+        "tokens_entrada": {"type": "integer", "minimum": 0},
+        "tokens_salida": {"type": "integer", "minimum": 0}
+      }
+    },
+    "ejecucion": {
+      "type": "object",
+      "required": ["tipo", "version_esquema", "ejecucion_id", "inicio_utc", "perfil", "internet",
+        "entorno", "estado", "modelos", "archivos", "metricas", "duracion_total_segundos", "costo_api_total_usd", "incidencias"],
+      "additionalProperties": false,
+      "properties": {
+        "tipo": {"const": "ejecucion"},
+        "version_esquema": {"const": "1.0"},
+        "ejecucion_id": {"$ref": "#/$defs/id"},
+        "inicio_utc": {"type": "string", "format": "date-time", "pattern": "Z$"},
+        "perfil": {"enum": ["local", "connected", "demo"]},
+        "internet": {"type": "boolean"},
+        "entorno": {"$ref": "#/$defs/texto"},
+        "commit": {"type": "string", "pattern": "^[a-f0-9]{7,40}$"},
+        "estado": {"enum": ["completada", "parcial", "fallida"]},
+        "modelos": {"type": "array", "items": {"$ref": "#/$defs/modelo"}},
+        "archivos": {"type": "array", "items": {"$ref": "#/$defs/archivo"}},
+        "metricas": {"type": "array", "items": {"$ref": "#/$defs/metrica"}},
+        "duracion_total_segundos": {"type": "number", "minimum": 0},
+        "costo_api_total_usd": {"type": ["number", "null"], "minimum": 0},
+        "costo_computo_total_usd": {"type": ["number", "null"], "minimum": 0},
+        "supuesto_costo": {"$ref": "#/$defs/texto"},
+        "incidencias": {"type": "array", "items": {"$ref": "#/$defs/texto"}}
+      },
+      "if": {"properties": {"perfil": {"const": "local"}}},
+      "then": {"properties": {"internet": {"const": false}}}
+    }
+  }
+}
