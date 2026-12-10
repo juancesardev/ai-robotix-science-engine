@@ -1,10 +1,14 @@
-# Presentation video script · 80 seconds
+# Guion de presentación — 90 segundos
+**AI ROBOTIX — Scientific Reproducibility Engine | Starter Collection Edition**
 
-| Time | Show | Narration |
+Grabar la pantalla con el README del repositorio y, opcionalmente, una lámina propia que resuma los resultados agregados. No mostrar el corpus, los informes restringidos, los registros individuales, los nombres de archivos privados ni las credenciales.
+
+| Tiempo | Mostrar | Narración |
 | --- | --- | --- |
-| 0–12 s | An authored study with a printed p-value and separate Methods | “AI ROBOTIX investigates a scientific claim by tracing it to its method, population and data.” |
-| 12–29 s | PDF method citation, original observation rows and ordered authorization events | “The engine located a two-sided Fisher test and identified both groups in the original observations. It validated the source and design before starting the statistical calculation.” |
-| 29–43 s | Published 0.02301, recomputed 0.023014, then the aggregate example | “This procedure reproduces the reported probability. In a separate example, the published counts give 0.75 for a reported 0.80. The dossier records a contradiction at the aggregate level.” |
-| 43–57 s | Competing method control, missing evidence and author question | “With two plausible methods, it stops and explains what must be clarified. The result stays open until the study provides a unique compatible analysis.” |
-| 57–70 s | Private notebook, progress events and verified ZIP structure | “The CPU route runs offline. Optional local models propose searches, and a separate scientific engine checks every finding. The notebook records time, evidence and API cost.” |
-| 70–80 s | Show the validation report and the package SHA | “These are authored demonstrations. The new release’s evaluation on the authorized private corpus and real checkpoints is pending.” |
+| 0–15 s | Título y nombre del autor | Soy Juan César Curay Benites. AI ROBOTIX parte de una pregunta: ¿puede la inteligencia artificial investigar una afirmación científica sin confundir una respuesta convincente con una evidencia comprobada? |
+| 15–35 s | Arquitectura o README | El sistema combina recuperación semántica, modelos locales como MedGemma y Qwen, y un motor de cálculos deterministas. Identifica afirmaciones, busca métodos y datos, valida la procedencia y conserva la trazabilidad. |
+| 35–55 s | Resultados agregados del README | La versión RC6 procesó cinco estudios y detectó veinte afirmaciones. Ninguna alcanzó verificación concluyente. La adaptación posterior ejecutó veinticuatro cálculos descriptivos en los cinco ejemplos. |
+| 55–73 s | Resultados agregados y limitación | En CancerSEEK encontramos cuatro coincidencias numéricas en tres indicadores publicados. Dos filas permanecieron sin resolución, por lo que no presentamos las coincidencias como verificaciones definitivas ni como reproducción independiente. |
+| 73–90 s | Repositorio y conclusión | La ejecución utilizó modelos locales sin costo de APIs comerciales. El código y la documentación están disponibles para revisión. Esta edición es experimental y está adaptada a la colección inicial. AI ROBOTIX busca fortalecer el juicio del investigador mediante evidencias trazables y límites explícitos. |
+
+El módulo consolidado no ha sido revalidado extremo a extremo; el video debe distinguir los resultados observados de las celdas experimentales de las capacidades aún no demostradas.
