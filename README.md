@@ -36,4 +36,25 @@ python -m robotix.corpus examples/m03_demo reports-demo --profile M0
 python benchmarks/rc6_vertical.py --verify
 ```
 
-Source release: `0d9381f85233cb5e3e09e9fc8725924b4ab7167d`. RC6 has passed authored synthetic scientific controls and an offline notebook rehearsal; results on the private competition collection are not yet verified. No competition corpus, restricted dossiers or model weights are included. Commercial API cost is zero for offline execution; local compute cost is separate.
+Source release: `0d9381f85233cb5e3e09e9fc8725924b4ab7167d`. RC6 has passed authored synthetic scientific controls and an offline notebook rehearsal; the private competition collection run completed but verified 0 of 20 extracted claims. See the starter edition results below. No competition corpus, restricted dossiers or model weights are included. Commercial API cost is zero for offline execution; local compute cost is separate.
+
+
+## Starter Collection Edition (experimental, development-set adaptation)
+
+A follow-up data-first workflow was exercised in Kaggle on the five organizer-provided starter studies. It identified table schemas and ran arithmetic on the actual authorized sources, without another language-model inference pass. The consolidated implementation is a separate post-audit command, not a replacement for the RC6 adjudicator.
+
+```bash
+python -m robotix.starter_adapters /path/to/authorized-corpus /path/to/rc6/reports /path/to/private-starter-results
+```
+
+The command reads the existing RC6 index and reports, reopens the selected local tables, checks source declarations and available digests, and writes separate JSON calculations, comparisons and summaries. It does not overwrite the original dossiers. Keep all generated evidence private. The command is adapted to the observed starter schemas; do not assume it supports arbitrary studies. No published expected numerical values are embedded.
+
+### Observed Kaggle results, December 9, 2026
+
+The original RC6 run processed five studies, extracted 20 claims, and abstained on all 20. It ran 19 contextual investigations and 14 local model calls. Collection wall time was 793.3 seconds; end-to-end notebook cell time was 839.3 seconds. Offline commercial API cost was zero; hardware cost was not measured. The selected local model configuration was BGE-small-en-v1.5 (revision 5c38ec7c405ec4b4b94cc5a9bb96e735b38267a), MedGemma (revision 394ee9f08c07a240872abc64a7b63e0bb8cbc13b) and Qwen2.5-7B-Instruct (Kaggle model version 1); effective model profiles differed by study. See the notebook model manifest and model card for configuration.
+
+The subsequent notebook cells executed 12 descriptive calculations across four studies and 12 group/stage positive-fraction calculations in the remaining study. Three of the initial calculations overlap existing RC6 functionality. These are not 24 independent scientific claims. A separate diagnostic comparison produced four numerical agreements covering three distinct indicators in the author-provided outcome workbook. These comparisons remained scope-limited: two trailing rows could not be definitively classified after one footnote was identified. No comparison was promoted to a verified or contradicted claim; independent reproductions remain zero. The notebook adaptation timings were not recorded separately.
+
+Documented failure: the original diagnostic adapter expected explicit confusion-matrix count columns and then rejected a complete table because three rows lacked recognized binary outcomes. The follow-up grouped unique assigned patient records, preserved the excluded rows, compared candidate metrics to the paper, and kept the scientific verdict unresolved because the full scope was not demonstrated. This is a limitation, not a claim of successful independent reproduction.
+
+**Validation status:** the observed results came from iterative Kaggle cells. The consolidated module in this repository has not yet been rerun end-to-end on the authorized collection, and may report additional related metrics or different counts. The starter collection was used for development; there is no evaluation on the unseen judging set. Original RC6 dossiers retain their actual abstention verdicts. The repository contains only code, authored synthetic examples and documentation, not the competition corpus, patient records, restricted reports or model weights.
