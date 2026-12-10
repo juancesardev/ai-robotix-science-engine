@@ -1,9 +1,25 @@
-# Kaggle Writeup draft · AI ROBOTIX Scientific Reproducibility Lab
+# AI ROBOTIX — Scientific Reproducibility Engine
+## Starter Collection Edition — propuesta de participación
+Autor: Juan César Curay Benites
 
-A statistic in an article is an invitation to inspect the procedure and the evidence. AI ROBOTIX links a reported claim to its methods, observations or aggregates, then checks whether a compatible calculation is scientifically admissible. The CPU engine runs offline. Optional local language models search bounded candidate evidence and propose next steps. Every source, method and operand goes through independent checks before a kernel runs.
+### Propósito
+AI ROBOTIX investiga afirmaciones científicas mediante recuperación de evidencias, asistencia de modelos locales y cálculos deterministas. Una afirmación no se considera verificada únicamente por la opinión de un modelo generativo.
 
-In an authored materials example, the article reported `p = 0.02301` in its Results while its Methods documented the underlying comparison. RC5 left the claim open. RC6 located the method, populations and observations, recomputed Fisher's two-sided result at approximately `0.023014`, and verified this single procedure against an independently calculated hypergeometric reference. A second fixture reported `0.80` from identified published counts. The admissible aggregate gave `9/(9+3) = 0.75`, a contradiction for that claim. A competing method or changed source blocks authorization.
+### Flujo
+Inventario de documentos y datos → extracción de afirmaciones → recuperación contextual → análisis de métodos, población y procedencia → cálculo admisible → comparación → informe trazable con incertidumbre. El sistema distingue procedimientos sobre observaciones (A), recálculos publicados (B) y evidencia documental o abstenciones (C).
 
-The output attaches precise citations, comparison details and editorial guidance to each claim. Level A identifies scoped primary-data procedures, Level B identifies calculations from published aggregates, and Level C contains documentary findings and explained abstentions. The collection view tracks omissions and overlap, and keeps unlinked descriptive tables out of the claim-level totals.
+### Resultados observados
+RC6 procesó cinco estudios, detectó 20 afirmaciones, realizó 19 investigaciones contextuales y se abstuvo en las 20 afirmaciones. Posteriormente se ejecutaron celdas de adaptación a las estructuras reales de los ejemplos iniciales: Meigs 6 cálculos descriptivos, Cohen 12, Strittmatter 3, Parsons 2 y Mathys 1. Total 24, incluyendo tres cálculos ya disponibles y operaciones relacionadas. No son 24 afirmaciones verificadas.
 
-The offline kit is pinned by source commit and SHA-256, and exposes an integrated private Kaggle workflow. It uses USD 0 in commercial API calls and reports local wall time and observed resources. The synthetic examples and local release checks establish implementation behavior. RC6 results on the authorized private collection and the incremental utility of real checkpoints are pending. See the validation report for limitations and the older private RC5 measurements. [Verification](VALIDATION.md)
+En CancerSEEK se observaron cuatro coincidencias numéricas de tres indicadores: controles positivos, especificidad y mediana de sensibilidad. Dos filas permanecieron sin clasificación concluyente. El alcance de la comparación sigue limitado; no se promovió ninguna afirmación a verificada ni contradicha. Reproducciones independientes: cero.
+
+### Caso de fallo
+El adaptador inicial esperaba columnas explícitas de matriz de confusión. Una implementación posterior rechazó tres filas no reconocidas. La adaptación procesó registros asignados, identificó una nota y conservó dos filas pendientes. La coincidencia numérica no sustituyó la confirmación metodológica.
+
+### Tecnologías, tiempo y costos
+Python, BGE-small-en-v1.5 (revision 5c38ec7c405ec4b4b94cc5a9bb96e735b38267a), MedGemma (revision 394ee9f08c07a240872abc64a7b63e0bb8cbc13b), Qwen2.5-7B-Instruct (Kaggle version 1). Modelos locales; configuración y perfiles efectivos descritos en el README y model card. RC6: 14 llamadas locales, 793.3 s de procesamiento de la colección y 839.3 s de celda completa. Costo comercial de APIs: USD 0; costo de hardware no medido. Adaptaciones posteriores sin medición separada.
+
+### Reproducibilidad y límites
+El repositorio incluye código, instrucciones, ejemplos sintéticos y módulo experimental de adaptación. La adaptación observada se ejecutó en celdas de Kaggle; el módulo consolidado no se ha vuelto a ejecutar de extremo a extremo. Los dossiers originales conservan las abstenciones. El desarrollo usó los cinco ejemplos iniciales; la generalización a estudios no vistos no está demostrada. No se incluyen datos restringidos, informes privados ni pesos de modelos.
+
+Repositorio: https://github.com/juancesardev/ai-robotix-science-engine
